@@ -1,0 +1,12 @@
+cat > .gitignore << 'EOF'
+node_modules
+.next
+.env
+.env.*
+!.env.example
+.vercel
+playwright-report
+design-reference
+test-results
+.DS_Store
+EOF
