@@ -1,4 +1,3 @@
-cat > .gitignore << 'EOF'
 node_modules
 .next
 .env
@@ -8,5 +7,6 @@ node_modules
 playwright-report
 design-reference
 test-results
+next-env.d.ts
+*.tsbuildinfo
 .DS_Store
-EOF
