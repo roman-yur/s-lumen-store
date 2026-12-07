@@ -1,0 +1,63 @@
+name: ci
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    env:
+      SITE_URL: http://localhost:3000
+      SANITY_PROJECT_ID: dummy
+      SANITY_DATASET: development
+      STRIPE_SECRET_KEY: sk_test_dummy
+      STRIPE_WEBHOOK_SECRET: whsec_dummy
+      STRIPE_SHIPPING_RATE_STANDARD: shr_dummy
+      STRIPE_SHIPPING_RATE_FREE: shr_dummy
+      REVALIDATE_SECRET: dummy
+      TAX_MODE: kleinunternehmer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm audit --prod
+        continue-on-error: true
+
+  e2e:
+    runs-on: ubuntu-latest
+    needs: verify
+    env:
+      SITE_URL: http://localhost:3000
+      SANITY_PROJECT_ID: ${{ vars.SANITY_PROJECT_ID }}
+      SANITY_DATASET: development
+      STRIPE_SECRET_KEY: ${{ secrets.STRIPE_TEST_SECRET_KEY }}
+      STRIPE_WEBHOOK_SECRET: whsec_dummy
+      STRIPE_SHIPPING_RATE_STANDARD: ${{ vars.STRIPE_TEST_SHIPPING_RATE_STANDARD }}
+      STRIPE_SHIPPING_RATE_FREE: ${{ vars.STRIPE_TEST_SHIPPING_RATE_FREE }}
+      REVALIDATE_SECRET: dummy
+      TAX_MODE: kleinunternehmer
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium
+      - run: pnpm build
+      - run: pnpm test:e2e
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-report
+          path: playwright-report
