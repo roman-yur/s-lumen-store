@@ -15,9 +15,10 @@
   --color-secondary: #ffffff;
   --color-secondary-hover: #f5efe6;
   --color-secondary-foreground: #1c1917;
-  --color-accent: #b45309;
+  --color-accent: #a95f4b;
+  --color-accent-text: #894535;
   --color-accent-foreground: #ffffff;
-  --color-ring: #b45309;
+  --color-ring: #a95f4b;
 
   /* Radius and shadow tokens */
   --radius-sm: 0.375rem;
@@ -47,6 +48,7 @@
   --color-secondary-hover: var(--color-secondary-hover);
   --color-secondary-foreground: var(--color-secondary-foreground);
   --color-accent: var(--color-accent);
+  --color-accent-text: var(--color-accent-text);
   --color-accent-foreground: var(--color-accent-foreground);
   --color-ring: var(--color-ring);
 
