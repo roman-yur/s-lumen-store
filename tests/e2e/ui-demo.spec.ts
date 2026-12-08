@@ -51,6 +51,24 @@ test.describe("/_dev/ui demo page", () => {
     );
     expect(blocking).toEqual([]);
   });
+
+  test("limited badge has sufficient contrast on light surfaces", async ({
+    page,
+  }) => {
+    await page.goto("/_dev/ui");
+    const badge = page.locator("span.uppercase", { hasText: "Limitiert" });
+
+    for (const surface of ["background", "card", "muted"]) {
+      await badge.evaluate((element, color) => {
+        element.style.backgroundColor = `var(--color-${color})`;
+      }, surface);
+      const results = await new AxeBuilder({ page })
+        .include("span.border-accent")
+        .withRules(["color-contrast"])
+        .analyze();
+      expect(results.violations, surface).toEqual([]);
+    }
+  });
 });
 
 test.describe("/_dev/ui in production", () => {
