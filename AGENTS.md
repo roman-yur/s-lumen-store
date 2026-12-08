@@ -6,6 +6,7 @@ Project: German e-commerce site for candles and sachets ("Sasha Lumen"). Full sp
 Next.js App Router + TypeScript strict, Tailwind, Sanity (catalog, public dataset), Stripe Checkout (hosted), Vercel, Zod, Vitest, Playwright, pnpm.
 
 ## Commands
+- Node 22 is required (`.nvmrc`, `engines.node >=22`); run `nvm use` first.
 - `pnpm dev`: local dev server
 - `pnpm lint` / `pnpm typecheck` / `pnpm test` / `pnpm test:e2e` / `pnpm build`
 - Before finishing any task run: `pnpm lint && pnpm typecheck && pnpm test && pnpm build`. Also run `pnpm test:e2e` if UI, cart or checkout changed.
