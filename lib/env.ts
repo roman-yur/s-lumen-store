@@ -1,9 +1,9 @@
 import { z } from "zod";
+import { sanityPublicEnvSchema } from "@/sanity/env";
 
 export const envSchema = z.object({
+  ...sanityPublicEnvSchema.shape,
   SITE_URL: z.url(),
-  SANITY_PROJECT_ID: z.string().min(1),
-  SANITY_DATASET: z.string().min(1),
   STRIPE_SECRET_KEY: z.string().min(1),
   STRIPE_WEBHOOK_SECRET: z.string().min(1),
   STRIPE_SHIPPING_RATE_STANDARD: z.string().min(1),
