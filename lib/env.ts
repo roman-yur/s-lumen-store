@@ -1,11 +1,9 @@
 import { z } from "zod";
+import { sanityPublicEnvSchema } from "@/sanity/env";
 
 export const envSchema = z.object({
+  ...sanityPublicEnvSchema.shape,
   SITE_URL: z.url(),
-  // Public by design (Studio runs in the browser); the dataset holds no personal data.
-  NEXT_PUBLIC_SANITY_PROJECT_ID: z.string().regex(/^[a-z0-9-]+$/),
-  NEXT_PUBLIC_SANITY_DATASET: z.enum(["production", "development"]),
-  NEXT_PUBLIC_SANITY_API_VERSION: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   STRIPE_SECRET_KEY: z.string().min(1),
   STRIPE_WEBHOOK_SECRET: z.string().min(1),
   STRIPE_SHIPPING_RATE_STANDARD: z.string().min(1),
