@@ -1,3 +1,4 @@
+import { ShoppingBasket } from "lucide-react";
 import Link from "next/link";
 import { CART_HREF } from "@/lib/site/navigation";
 import { cn } from "@/lib/utils";
@@ -13,10 +14,10 @@ export function CartLink({ count = 0 }: { count?: number }) {
       aria-label={count > 0 ? `Warenkorb, ${count} Artikel` : "Warenkorb, leer"}
       className={cn(
         focusRing,
-        "relative inline-flex h-11 min-w-11 items-center justify-center rounded-md px-2 text-sm font-medium hover:bg-muted",
+        "relative inline-flex h-11 min-w-11 items-center justify-center rounded-md text-sm font-medium hover:bg-muted",
       )}
     >
-      <span aria-hidden="true">Warenkorb</span>
+      <ShoppingBasket className="h-5 w-5" />
       {count > 0 && (
         <span
           aria-hidden="true"

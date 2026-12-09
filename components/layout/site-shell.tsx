@@ -17,7 +17,10 @@ export async function SiteShell({ children }: { children: React.ReactNode }) {
         text={settings.announcementText}
         freeShippingThreshold={settings.freeShippingThreshold}
       />
-      <Header shopName={settings.shopName} />
+      <Header
+        shopName={settings.shopName}
+        shopDescription={settings.shopDescription}
+      />
       <main
         id="main"
         tabIndex={-1}

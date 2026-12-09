@@ -3,6 +3,7 @@ import { sanityFetch } from "@/lib/sanity/fetch";
 
 const settingsSchema = z.object({
   shopName: z.string().nullish(),
+  shopDescription: z.string().nullish(),
   contactEmail: z.string().nullish(),
   announcementText: z.string().nullish(),
   freeShippingThreshold: z.number().nullish(),
@@ -18,6 +19,7 @@ const settingsSchema = z.object({
 
 export interface SiteSettings {
   shopName: string;
+  shopDescription: string;
   contactEmail: string | null;
   announcementText: string | null;
   freeShippingThreshold: number | null;
@@ -25,7 +27,8 @@ export interface SiteSettings {
 }
 
 export const DEFAULT_SITE_SETTINGS: SiteSettings = {
-  shopName: "Sasha Lumen",
+  shopName: "SashaLumen",
+  shopDescription: "HANDMADE MIT LIEBE",
   contactEmail: null,
   announcementText: null,
   freeShippingThreshold: null,
@@ -43,6 +46,8 @@ export function normalizeSiteSettings(raw: unknown): SiteSettings {
   const data = parsed.data;
   return {
     shopName: data.shopName?.trim() || DEFAULT_SITE_SETTINGS.shopName,
+    shopDescription:
+      data.shopDescription?.trim() || DEFAULT_SITE_SETTINGS.shopDescription,
     contactEmail: data.contactEmail?.trim() || null,
     announcementText: data.announcementText?.trim() || null,
     freeShippingThreshold: data.freeShippingThreshold ?? null,
