@@ -3,6 +3,7 @@ import {
   hasMaxTwoDecimals,
   validateCompareAtPrice,
   validatePrice,
+  validateUniqueScents,
 } from "@/sanity/lib/validation";
 
 describe("hasMaxTwoDecimals", () => {
@@ -57,5 +58,34 @@ describe("validateCompareAtPrice", () => {
 
   it("accepts a valid value when price is not set yet", () => {
     expect(validateCompareAtPrice(15, undefined)).toBe(true);
+  });
+});
+
+describe("validateUniqueScents", () => {
+  it("accepts empty and missing lists", () => {
+    expect(validateUniqueScents(undefined)).toBe(true);
+    expect(validateUniqueScents([])).toBe(true);
+  });
+
+  it("accepts distinct scents", () => {
+    expect(
+      validateUniqueScents([
+        { scent: { _ref: "a" } },
+        { scent: { _ref: "b" } },
+      ]),
+    ).toBe(true);
+  });
+
+  it("rejects a scent referenced twice", () => {
+    expect(
+      validateUniqueScents([
+        { scent: { _ref: "a" } },
+        { scent: { _ref: "a" } },
+      ]),
+    ).toMatch(/nur einmal/);
+  });
+
+  it("ignores entries without a reference", () => {
+    expect(validateUniqueScents([{}, {}, null])).toBe(true);
   });
 });

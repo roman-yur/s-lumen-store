@@ -15,6 +15,7 @@
     "format": "prettier --write .",
     "test": "vitest run",
     "test:e2e": "playwright test",
+    "seed:scents": "node --env-file-if-exists=.env.local scripts/seed-scents.ts",
     "prepare": "husky"
   },
   "dependencies": {
