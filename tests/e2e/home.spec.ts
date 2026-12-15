@@ -19,7 +19,7 @@ test("home page has no serious accessibility violations", async ({ page }) => {
 test("hero CTA links to /kerzen", async ({ page }) => {
   await page.goto("/");
   await expect(
-    page.getByRole("link", { name: "Kerzen entdecken" }),
+    page.getByRole("link", { name: "Jetzt entdecken" }),
   ).toHaveAttribute("href", "/kerzen");
   await expect(
     page.getByRole("link", { name: "Geschenksets ansehen" }),

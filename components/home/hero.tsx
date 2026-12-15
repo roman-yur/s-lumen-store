@@ -13,7 +13,7 @@ export function Hero() {
       className="mx-auto grid w-full max-w-7xl items-center gap-8 py-8 md:grid-cols-2 md:py-16 px-4 sm:px-6 lg:px-8"
     >
       <div>
-        <p className="text-sm font-medium uppercase tracking-[0.2em] text-accent">
+        <p className="text-sm font-medium uppercase tracking-[0.2em] text-accent-text">
           {eyebrow}
         </p>
 
