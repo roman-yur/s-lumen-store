@@ -16,7 +16,7 @@ export function Header({
   cartCount?: number;
 }) {
   return (
-    <header className="relative border-b border-border bg-background">
+    <header className="relative border-b border-border bg-card">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
