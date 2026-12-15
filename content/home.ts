@@ -1,16 +1,22 @@
 export const HOME_CONTENT = {
   hero: {
-    title: "Kerzen und Duftsäckchen, handgemacht mit Liebe",
+    eyebrow: "Kleine Rituale. Große Gemütlichkeit.",
+    title: {
+      before: "Ein Licht, das sich nach",
+      accent: "Zuhause",
+      after: "anfühlt.",
+    },
     subtitle:
-      "Kleine Auszeiten für zuhause: sorgfältig gegossen, liebevoll verpackt und mit Düften, die bleiben.",
-    cta: { label: "Kerzen entdecken", href: "/kerzen" },
+      "Handgegossene Duftkerzen und liebevoll genähte Duftsäckchen – für ruhige Momente, warme Räume und Geschenke, die von Herzen kommen.",
+    cta: { label: "Jetzt entdecken", href: "/kerzen" },
+    secondaryCta: { label: "Geschenksets ansehen", href: "/geschenksets" },
     imageAlt: "Sasha Lumen Logo",
   },
   trust: [
-    "Handgemacht in Deutschland",
-    "Versand in 2–3 Werktagen",
-    "14 Tage Widerrufsrecht",
-    "Sichere Zahlung mit Stripe",
+    { icon: "droplet", title: "Handgegossen", text: "In kleinen Chargen" },
+    { icon: "leaf", title: "Natürliche Düfte", text: "Sorgfältig ausgewählt" },
+    { icon: "truck", title: "Schneller Versand", text: "In 2–4 Werktagen" },
+    { icon: "lock", title: "Sichere Zahlung", text: "Einfach & geschützt" },
   ],
   story: {
     title: "Unsere Geschichte",
