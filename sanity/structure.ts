@@ -14,6 +14,15 @@ export const structure: StructureResolver = (S) =>
       S.divider(),
       S.documentTypeListItem("product").title("Produkte"),
       S.documentTypeListItem("category").title("Kategorien"),
+      S.listItem()
+        .title("Düfte")
+        .id("scent")
+        .schemaType("scent")
+        .child(
+          S.documentTypeList("scent")
+            .title("Düfte")
+            .defaultOrdering([{ field: "sortOrder", direction: "asc" }]),
+        ),
       S.divider(),
       S.documentTypeListItem("faqItem").title("FAQ"),
       S.documentTypeListItem("legalPage").title("Rechtstexte"),

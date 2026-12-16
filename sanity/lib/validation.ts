@@ -31,3 +31,19 @@ export function validateCompareAtPrice(
   }
   return true;
 }
+
+/** Each scent may be referenced only once per product. */
+export function validateUniqueScents(
+  items:
+    ReadonlyArray<{ scent?: { _ref?: string } } | null | undefined> | undefined,
+): true | string {
+  if (!items) return true;
+  const seen = new Set<string>();
+  for (const item of items) {
+    const ref = item?.scent?._ref;
+    if (!ref) continue;
+    if (seen.has(ref)) return "Jeder Duft darf nur einmal ausgewählt werden.";
+    seen.add(ref);
+  }
+  return true;
+}

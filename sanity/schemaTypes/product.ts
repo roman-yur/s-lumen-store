@@ -1,5 +1,9 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
-import { validateCompareAtPrice, validatePrice } from "../lib/validation";
+import {
+  validateCompareAtPrice,
+  validatePrice,
+  validateUniqueScents,
+} from "../lib/validation";
 
 const priceFormatter = new Intl.NumberFormat("de-DE", {
   style: "currency",
@@ -109,6 +113,20 @@ export const product = defineType({
       initialValue: true,
     }),
     defineField({
+      name: "scents",
+      title: "Duftauswahl",
+      type: "array",
+      group: "shop",
+      description: "Leer lassen, wenn das Produkt nur eine Variante hat.",
+      of: [defineArrayMember({ type: "productScent" })],
+      validation: (rule) =>
+        rule.custom((value) =>
+          validateUniqueScents(
+            value as Parameters<typeof validateUniqueScents>[0],
+          ),
+        ),
+    }),
+    defineField({
       name: "badge",
       title: "Markierung",
       type: "string",
@@ -141,7 +159,8 @@ export const product = defineType({
       group: "details",
       of: [defineArrayMember({ type: "string" })],
       options: { layout: "tags" },
-      description: "Z. B. Vanille, Zeder, Bergamotte.",
+      description:
+        "Nur für Produkte ohne Duftauswahl. Z. B. Vanille, Zeder, Bergamotte.",
     }),
     defineField({
       name: "burnTimeHours",
@@ -189,13 +208,20 @@ export const product = defineType({
       title: "name",
       price: "price",
       inStock: "inStock",
+      scents: "scents",
       media: "images.0",
     },
-    prepare({ title, price, inStock, media }) {
+    prepare({ title, price, inStock, scents, media }) {
       const priceText =
         typeof price === "number" ? priceFormatter.format(price) : "–";
       const stockText = inStock === false ? " · nicht auf Lager" : "";
-      return { title, subtitle: `${priceText}${stockText}`, media };
+      const scentCount = Array.isArray(scents) ? scents.length : 0;
+      const scentText = scentCount > 0 ? ` · ${scentCount} Düfte` : "";
+      return {
+        title,
+        subtitle: `${priceText}${stockText}${scentText}`,
+        media,
+      };
     },
   },
 });
