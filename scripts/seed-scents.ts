@@ -1,6 +1,7 @@
 /**
- * Seeds demo scent families and scents (createOrReplace, fixed ids) and
- * attaches scents to existing demo products via patch(...).set({ scents }).
+ * Seeds demo scent families and scents (createIfNotExists, fixed ids, so Studio
+ * edits are never overwritten) and attaches scents to existing demo products via
+ * patch(...).setIfMissing({ scents }).
  * Never creates, replaces or deletes products or categories.
  * DEVELOPMENT DATASET ONLY. Idempotent. Refuses to run on "production".
  *
@@ -184,9 +185,9 @@ export function assertSafeDataset(dataset: string | undefined): void {
 }
 
 export interface SeedPlan {
-  /** createOrReplace documents; only scentFamily and scent types. */
+  /** createIfNotExists documents; only scentFamily and scent types. */
   documents: Record<string, unknown>[];
-  /** patch(...).set({ scents }) for existing demo products. */
+  /** patch(...).setIfMissing({ scents }) for existing demo products. */
   patches: { id: string; scents: Record<string, unknown>[] }[];
   skipped: string[];
 }
@@ -239,6 +240,22 @@ export function buildSeedPlan(
   return { documents, patches, skipped };
 }
 
+interface SeedTransaction {
+  createIfNotExists(doc: { _id: string; _type: string }): SeedTransaction;
+  patch(id: string, patch: { setIfMissing: Record<string, unknown> }): unknown;
+}
+
+/** Applies the plan non-destructively: never replaces or overwrites existing data. */
+export function applyPlan<T extends SeedTransaction>(tx: T, plan: SeedPlan): T {
+  plan.documents.forEach((doc) =>
+    tx.createIfNotExists(doc as { _id: string; _type: string }),
+  );
+  plan.patches.forEach((p) =>
+    tx.patch(p.id, { setIfMissing: { scents: p.scents } }),
+  );
+  return tx;
+}
+
 async function main() {
   const projectId = process.env.NEXT_PUBLIC_SANITY_PROJECT_ID;
   const dataset = process.env.NEXT_PUBLIC_SANITY_DATASET;
@@ -265,12 +282,7 @@ async function main() {
   );
   const plan = buildSeedPlan(new Set(existing));
 
-  const tx = client.transaction();
-  plan.documents.forEach((doc) =>
-    tx.createOrReplace(doc as { _id: string; _type: string }),
-  );
-  plan.patches.forEach((p) => tx.patch(p.id, { set: { scents: p.scents } }));
-  await tx.commit();
+  await applyPlan(client.transaction(), plan).commit();
 
   plan.skipped.forEach((id) =>
     console.log(`Skipped scents for ${id}: product does not exist.`),

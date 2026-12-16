@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import {
   DEMO_PRODUCTS,
+  applyPlan,
   assertSafeDataset,
   buildSeedPlan,
 } from "@/scripts/seed-scents";
@@ -61,5 +62,24 @@ describe("buildSeedPlan", () => {
     const { patches, skipped } = buildSeedPlan(new Set());
     expect(patches).toEqual([]);
     expect(skipped).toHaveLength(2);
+  });
+});
+
+describe("applyPlan", () => {
+  it("only uses createIfNotExists and setIfMissing, never replace or set", () => {
+    const tx = {
+      createIfNotExists: vi.fn().mockReturnThis(),
+      createOrReplace: vi.fn(),
+      patch: vi.fn(),
+    };
+    const plan = buildSeedPlan(allProducts);
+    applyPlan(tx, plan);
+    expect(tx.createIfNotExists).toHaveBeenCalledTimes(plan.documents.length);
+    expect(tx.createOrReplace).not.toHaveBeenCalled();
+    expect(tx.patch).toHaveBeenCalledTimes(2);
+    for (const [, arg] of tx.patch.mock.calls) {
+      expect(Object.keys(arg)).toEqual(["setIfMissing"]);
+      expect(Object.keys(arg.setIfMissing)).toEqual(["scents"]);
+    }
   });
 });
