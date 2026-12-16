@@ -47,3 +47,12 @@ export function validateUniqueScents(
   }
   return true;
 }
+
+/** A scent needs a family unless it is the unscented variant. */
+export function validateScentFamily(
+  family: { _ref?: string } | undefined,
+  isUnscented: boolean,
+): true | string {
+  if (isUnscented || family?._ref) return true;
+  return "Bitte eine Duftfamilie wählen (außer bei „Ohne Duft“).";
+}

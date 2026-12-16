@@ -10,6 +10,7 @@ import { faqItem } from "./faqItem";
 import { legalPage } from "./legalPage";
 import { product } from "./product";
 import { scent } from "./scent";
+import { scentFamily } from "./scentFamily";
 import { siteSettings } from "./siteSettings";
 
 export const schemaTypes: SchemaTypeDefinition[] = [
@@ -24,6 +25,7 @@ export const schemaTypes: SchemaTypeDefinition[] = [
   category,
   product,
   scent,
+  scentFamily,
   faqItem,
   legalPage,
   siteSettings,

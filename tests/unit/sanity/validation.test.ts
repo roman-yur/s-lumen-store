@@ -3,6 +3,7 @@ import {
   hasMaxTwoDecimals,
   validateCompareAtPrice,
   validatePrice,
+  validateScentFamily,
   validateUniqueScents,
 } from "@/sanity/lib/validation";
 
@@ -87,5 +88,20 @@ describe("validateUniqueScents", () => {
 
   it("ignores entries without a reference", () => {
     expect(validateUniqueScents([{}, {}, null])).toBe(true);
+  });
+});
+
+describe("validateScentFamily", () => {
+  it("requires a family for regular scents", () => {
+    expect(validateScentFamily(undefined, false)).toMatch(/Duftfamilie/);
+    expect(validateScentFamily({}, false)).toMatch(/Duftfamilie/);
+  });
+
+  it("accepts a family reference", () => {
+    expect(validateScentFamily({ _ref: "fam-1" }, false)).toBe(true);
+  });
+
+  it("does not require a family for the unscented variant", () => {
+    expect(validateScentFamily(undefined, true)).toBe(true);
   });
 });

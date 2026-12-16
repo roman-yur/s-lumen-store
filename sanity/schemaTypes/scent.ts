@@ -1,4 +1,5 @@
 import { defineArrayMember, defineField, defineType } from "sanity";
+import { validateScentFamily } from "../lib/validation";
 
 export const scent = defineType({
   name: "scent",
@@ -19,6 +20,21 @@ export const scent = defineType({
       description: "Wird aus dem Namen erzeugt. Muss eindeutig sein.",
       options: { source: "name", maxLength: 96 },
       validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: "family",
+      title: "Duftfamilie",
+      type: "reference",
+      to: [{ type: "scentFamily" }],
+      description:
+        "Zu welcher Duftfamilie gehört der Duft? Nicht nötig bei „Ohne Duft“.",
+      validation: (rule) =>
+        rule.custom((value, context) =>
+          validateScentFamily(
+            value as { _ref?: string } | undefined,
+            context.document?.isUnscented === true,
+          ),
+        ),
     }),
     defineField({
       name: "image",
@@ -92,19 +108,18 @@ export const scent = defineType({
   preview: {
     select: {
       title: "name",
-      notes: "notes",
+      family: "family.name",
       isUnscented: "isUnscented",
       active: "active",
       media: "image",
     },
-    prepare({ title, notes, isUnscented, active, media }) {
-      const noteList = Array.isArray(notes) ? notes.join(", ") : "";
+    prepare({ title, family, isUnscented, active, media }) {
       const subtitle =
         active === false
           ? "inaktiv"
           : isUnscented
             ? "Ohne Duft"
-            : noteList || undefined;
+            : family || undefined;
       return { title, subtitle, media };
     },
   },

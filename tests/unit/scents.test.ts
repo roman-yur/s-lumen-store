@@ -1,10 +1,17 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("@/lib/sanity/fetch", () => ({ sanityFetch: vi.fn() }));
+
 import {
   isScentSelectable,
   mapProduct,
   mapProductScents,
 } from "@/lib/catalog/product";
+import { getScentFamilies, getScents } from "@/lib/catalog/scents";
+import { sanityFetch } from "@/lib/sanity/fetch";
 import {
+  SCENTS_QUERY,
+  SCENT_FAMILIES_QUERY,
   PRODUCT_BY_SLUG_QUERY,
   PRODUCT_LIST_QUERY,
   PRODUCT_SCENTS_PROJECTION,
@@ -32,6 +39,86 @@ describe("scent queries", () => {
     );
     expect(PRODUCT_LIST_QUERY).toContain(PRODUCT_SCENTS_PROJECTION);
     expect(PRODUCT_BY_SLUG_QUERY).toContain(PRODUCT_SCENTS_PROJECTION);
+  });
+});
+
+describe("family handling", () => {
+  it("maps the family and tolerates a missing or broken one", () => {
+    const [a, b, c] = mapProductScents([
+      row({ id: "a", sortOrder: 1, family: { id: "f", name: "F", slug: "f" } }),
+      row({ id: "b", name: "B", sortOrder: 2, family: null }),
+      row({ id: "c", name: "C", sortOrder: 3, family: { id: null } }),
+    ]);
+    expect(a.family).toEqual({ id: "f", name: "F", slug: "f" });
+    expect(b.family).toBeUndefined();
+    expect(c.family).toBeUndefined();
+  });
+
+  it("projects the family in product queries", () => {
+    expect(PRODUCT_SCENTS_PROJECTION).toContain("scent->family->{");
+  });
+});
+
+describe("getScentFamilies", () => {
+  it("queries families and maps them sorted, dropping invalid rows", async () => {
+    vi.mocked(sanityFetch).mockResolvedValueOnce([
+      { id: "2", name: "Zeta", slug: "zeta", sortOrder: 20 },
+      {
+        id: "1",
+        name: "Alpha",
+        slug: "alpha",
+        sortOrder: 20,
+        description: " D ",
+      },
+      { id: "0", name: "Erste", slug: "erste", sortOrder: 5 },
+      { id: null, name: null, slug: null },
+    ]);
+    const result = await getScentFamilies();
+    expect(sanityFetch).toHaveBeenLastCalledWith(SCENT_FAMILIES_QUERY);
+    expect(result.map((f) => f.slug)).toEqual(["erste", "alpha", "zeta"]);
+    expect(result[1].description).toBe("D");
+  });
+
+  it("returns an empty array for unexpected results", async () => {
+    vi.mocked(sanityFetch).mockResolvedValueOnce(null);
+    expect(await getScentFamilies()).toEqual([]);
+  });
+});
+
+describe("getScents", () => {
+  it("passes a null family filter without familySlug", async () => {
+    vi.mocked(sanityFetch).mockResolvedValueOnce([
+      row({ id: "b", name: "B", sortOrder: 2 }),
+      row({ id: "a", name: "A", sortOrder: 1, active: false }),
+      row({ id: "c", name: "C", sortOrder: 1 }),
+    ]);
+    const result = await getScents();
+    expect(sanityFetch).toHaveBeenLastCalledWith(SCENTS_QUERY, {
+      familySlug: null,
+    });
+    expect(result.map((s) => s.id)).toEqual(["c", "b"]);
+    expect(result[0]).not.toHaveProperty("inStock");
+  });
+
+  it("passes the family slug and maps family and image", async () => {
+    vi.mocked(sanityFetch).mockResolvedValueOnce([
+      row({
+        family: { id: "f", name: "Frisch", slug: "frisch" },
+        image: { asset: { _ref: "image-abc-200x200-jpg" } },
+      }),
+    ]);
+    const [scent] = await getScents({ familySlug: "frisch" });
+    expect(sanityFetch).toHaveBeenLastCalledWith(SCENTS_QUERY, {
+      familySlug: "frisch",
+    });
+    expect(scent.family?.slug).toBe("frisch");
+    expect(scent.image?.width).toBe(200);
+  });
+
+  it("filters active scents and by family in GROQ", () => {
+    expect(SCENTS_QUERY).toContain("active != false");
+    expect(SCENTS_QUERY).toContain("family->slug.current == $familySlug");
+    expect(SCENTS_QUERY).toContain("order(sortOrder asc, name asc)");
   });
 });
 
