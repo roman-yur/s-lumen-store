@@ -23,6 +23,15 @@ export const structure: StructureResolver = (S) =>
             .title("Düfte")
             .defaultOrdering([{ field: "sortOrder", direction: "asc" }]),
         ),
+      S.listItem()
+        .title("Duftfamilien")
+        .id("scentFamily")
+        .schemaType("scentFamily")
+        .child(
+          S.documentTypeList("scentFamily")
+            .title("Duftfamilien")
+            .defaultOrdering([{ field: "sortOrder", direction: "asc" }]),
+        ),
       S.divider(),
       S.documentTypeListItem("faqItem").title("FAQ"),
       S.documentTypeListItem("legalPage").title("Rechtstexte"),

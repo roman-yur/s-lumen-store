@@ -101,12 +101,16 @@ Rules that follow from this:
 - `sortOrder` number, default 100
 - `seoTitle`, `seoDescription` optional overrides
 
-**scent** (reusable, managed once): `name` required, `slug` required unique, `image` (imageWithAlt, square swatch; missing image is a warning, not an error, unless `isUnscented`), `description` text max 200, `notes` array of string, `isUnscented` boolean default false ("Ohne Duft" is a normal scent with this flag), `active` boolean default true (off = hidden on all products), `sortOrder` default 100. A scent used by a product cannot be deleted (strong references).
-Effective availability of a scent on a product = `product.inStock && scent.active !== false && productScent.inStock !== false` (`isScentSelectable` in `lib/catalog/product.ts`). Product queries return `scents` as an always-present array, sorted by `sortOrder`, then name, with inactive scents and dangling references dropped.
+**scentFamily**: `name` required, `slug` required unique (German words, no "and"), `description` text max 240, `image` (imageWithAlt, optional), `sortOrder` default 100. A family used by a scent cannot be deleted (strong reference).
+
+**scent** (reusable, managed once): `name` required, `slug` required unique, `family` reference to scentFamily (required unless `isUnscented`), `image` (imageWithAlt, square swatch; missing image is a warning, not an error, unless `isUnscented`), `description` text max 200, `notes` array of string, `isUnscented` boolean default false ("Ohne Duft" is a normal scent with this flag), `active` boolean default true (off = hidden on all products), `sortOrder` default 100. A scent used by a product cannot be deleted (strong references).
+Effective availability of a scent on a product = `product.inStock && scent.active !== false && productScent.inStock !== false` (`isScentSelectable` in `lib/catalog/product.ts`). Product queries return `scents` (each with optional `family`) as an always-present array, sorted by `sortOrder`, then name, with inactive scents and dangling references dropped.
+
+**Rule:** `category` means product TYPE (Kerzen, Duftsäckchen, Geschenksets). Scent families are their own document type (`scentFamily`).
 
 **category**: `title`, `slug`, `description`, `image`, `sortOrder`.
 **siteSettings** (singleton): shop name, contact email, free-shipping threshold (EUR), announcement bar text, social links.
-Studio requirements: custom structure with Produkte / Kategorien / Düfte / Einstellungen; German field titles and helper text for every field; preview shows image + name + price; singleton for settings. The editor must never see English or technical jargon.
+Studio requirements: custom structure with Produkte / Kategorien / Düfte / Duftfamilien / Einstellungen; German field titles and helper text for every field; preview shows image + name + price; singleton for settings. The editor must never see English or technical jargon.
 
 Phase 2 type **review**: `product` ref, `rating` 1..5, `text`, `displayName`, `verifiedPurchase` boolean, `status` pending | approved, `createdAt`. No e-mail or order id stored in Sanity.
 
@@ -229,11 +233,12 @@ Principle: start minimal, add only after a real, repeated failure. Every additio
 
 - M1-1 Studio at `/studio`, schemas product/category/siteSettings, German labels, custom desk structure. AC: owner can create a product with images in Studio.
 - M1-2 Sanity client, GROQ queries, typed mappers, seed script for 3 demo products in `development`. AC: unit tests on mappers.
-- M1-3 Scent document type, product scent options, queries, mappers and seed (data layer only, no UI). AC: unit tests for mappers, `isScentSelectable`, `validateUniqueScents`; revalidation accepts `scent`.
+- M1-3 Scent families, scents, product scent options, queries, mappers, revalidation and seed (data layer only, no UI). AC: unit tests for mappers, `getScentFamilies`, `getScents`, `isScentSelectable`, `validateUniqueScents`, conditional family validation; revalidation accepts `scent` and `scentFamily`.
+- M1-4 Restructure categories (follow-up): `category` means product type (Kerzen, Duftsäckchen, Geschenksets); move the scent families "Frisch & Botanisch" and "Holzig & Würzig" out of `category` into `scentFamily` and re-point their routes.
 
 **M2 Catalog**
 
-- M2-1 Landing page. M2-2 Category pages. M2-3 Product page + JSON-LD. M2-4 Header/footer/nav/mobile menu. M2-5 Revalidation webhook. M2-6 ScentSelector UI on the product page (swatches, unavailable scents disabled, scent name in cart). AC each: responsive at 360/768/1440, axe clean, Lighthouse targets met on preview.
+- M2-1 Landing page. M2-2 Catalog `/shop`, `/kerzen`, `/duftsaeckchen`, `/geschenksets`, `/duefte` with filters. M2-3 Product page + JSON-LD. M2-4 Header/footer/nav/mobile menu. M2-5 Revalidation webhook. M2-6 ScentSelector UI on the product page (swatches, unavailable scents disabled, scent name in cart). M2-7 Landing sections: shared Neu/Bestseller showcase, carousels per product type, scent block. AC each: responsive at 360/768/1440, axe clean, Lighthouse targets met on preview.
 
 **M3 Cart**
 

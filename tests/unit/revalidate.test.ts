@@ -55,7 +55,7 @@ describe("POST /api/revalidate", () => {
     expect(vi.mocked(revalidateTag).mock.calls[0][0]).toBe("sanity");
   });
 
-  it.each(["scent", "category", "faqItem"])(
+  it.each(["scent", "scentFamily", "category", "faqItem"])(
     "revalidates for %s documents",
     async (type) => {
       const res = await post(JSON.stringify({ _type: type, slug: "x" }), {
@@ -69,6 +69,14 @@ describe("POST /api/revalidate", () => {
 
   it("revalidates for deleted scent payloads without a slug", async () => {
     const res = await post('{"_type":"scent","slug":null}', {
+      "x-revalidate-secret": "s3cret",
+    });
+    expect(res.status).toBe(200);
+    expect(revalidateTag).toHaveBeenCalledTimes(1);
+  });
+
+  it("revalidates for deleted scentFamily payloads without a slug", async () => {
+    const res = await post('{"_type":"scentFamily","slug":null}', {
       "x-revalidate-secret": "s3cret",
     });
     expect(res.status).toBe(200);
