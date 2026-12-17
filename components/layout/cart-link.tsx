@@ -1,5 +1,6 @@
 import { ShoppingBasket } from "lucide-react";
-import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { Link } from "@/lib/i18n/navigation";
 import { CART_HREF } from "@/lib/site/navigation";
 import { cn } from "@/lib/utils";
 
@@ -8,10 +9,11 @@ const focusRing =
 
 /** Placeholder: the real cart store will feed `count` from a client island later. */
 export function CartLink({ count = 0 }: { count?: number }) {
+  const t = useTranslations("cart");
   return (
     <Link
       href={CART_HREF}
-      aria-label={count > 0 ? `Warenkorb, ${count} Artikel` : "Warenkorb, leer"}
+      aria-label={count > 0 ? t("labelCount", { count }) : t("labelEmpty")}
       className={cn(
         focusRing,
         "relative inline-flex h-11 min-w-11 items-center justify-center rounded-md text-sm font-medium hover:bg-muted",

@@ -73,7 +73,7 @@ describe("getScentFamilies", () => {
       { id: "0", name: "Erste", slug: "erste", sortOrder: 5 },
       { id: null, name: null, slug: null },
     ]);
-    const result = await getScentFamilies();
+    const result = await getScentFamilies("de");
     expect(sanityFetch).toHaveBeenLastCalledWith(SCENT_FAMILIES_QUERY);
     expect(result.map((f) => f.slug)).toEqual(["erste", "alpha", "zeta"]);
     expect(result[1].description).toBe("D");
@@ -81,7 +81,7 @@ describe("getScentFamilies", () => {
 
   it("returns an empty array for unexpected results", async () => {
     vi.mocked(sanityFetch).mockResolvedValueOnce(null);
-    expect(await getScentFamilies()).toEqual([]);
+    expect(await getScentFamilies("de")).toEqual([]);
   });
 });
 
@@ -92,7 +92,7 @@ describe("getScents", () => {
       row({ id: "a", name: "A", sortOrder: 1, active: false }),
       row({ id: "c", name: "C", sortOrder: 1 }),
     ]);
-    const result = await getScents();
+    const result = await getScents("de");
     expect(sanityFetch).toHaveBeenLastCalledWith(SCENTS_QUERY, {
       familySlug: null,
     });
@@ -107,7 +107,7 @@ describe("getScents", () => {
         image: { asset: { _ref: "image-abc-200x200-jpg" } },
       }),
     ]);
-    const [scent] = await getScents({ familySlug: "frisch" });
+    const [scent] = await getScents("de", { familySlug: "frisch" });
     expect(sanityFetch).toHaveBeenLastCalledWith(SCENTS_QUERY, {
       familySlug: "frisch",
     });

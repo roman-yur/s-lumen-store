@@ -1,15 +1,13 @@
 import type { CategoryTypeKey } from "../catalog/category-type";
+import type { StaticRoute } from "../i18n/routing";
 
-/**
- * Temporary single place for category links (current German paths).
- * I18N-1 will replace this implementation with localized routes.
- */
-const CATEGORY_PATHS: Readonly<Record<CategoryTypeKey, string>> = {
-  candles: "/kerzen",
-  sachets: "/duftsaeckchen",
-  sets: "/geschenksets",
+/** Canonical route per category type; the navigation wrapper localizes it. */
+const CATEGORY_ROUTES: Readonly<Record<CategoryTypeKey, StaticRoute>> = {
+  candles: "/candles",
+  sachets: "/sachets",
+  sets: "/gift-sets",
 };
 
-export function categoryHref(typeKey: CategoryTypeKey): string {
-  return CATEGORY_PATHS[typeKey];
+export function categoryHref(typeKey: CategoryTypeKey): StaticRoute {
+  return CATEGORY_ROUTES[typeKey];
 }

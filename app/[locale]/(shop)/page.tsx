@@ -1,4 +1,7 @@
 import type { Metadata } from "next";
+import { hasLocale } from "next-intl";
+import { getTranslations, setRequestLocale } from "next-intl/server";
+import { notFound } from "next/navigation";
 import {
   Benefits,
   BrandStory,
@@ -16,19 +19,30 @@ import {
   getHomeCategories,
   getHomeFaq,
 } from "@/lib/home/data";
+import { buildAlternates } from "@/lib/i18n/metadata";
+import { routing } from "@/lib/i18n/routing";
 
-export const metadata: Metadata = {
-  title: "Sasha Lumen – Kerzen und Duftsäckchen",
-  description:
-    "Handgemachte Kerzen und Duftsäckchen aus Deutschland. Entdecke Bestseller, Duftguide und Geschenksets.",
-  alternates: { canonical: "/" },
-};
+export async function generateMetadata({
+  params,
+}: PageProps<"/[locale]">): Promise<Metadata> {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) return {};
+  const t = await getTranslations({ locale, namespace: "metadata.home" });
+  return {
+    title: t("title"),
+    description: t("description"),
+    alternates: buildAlternates("/", locale),
+  };
+}
 
-export default async function HomePage() {
+export default async function HomePage({ params }: PageProps<"/[locale]">) {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+  setRequestLocale(locale);
   const [categories, bestsellers, faq] = await Promise.all([
-    getHomeCategories(),
-    getHomeBestsellers(),
-    getHomeFaq(),
+    getHomeCategories(locale),
+    getHomeBestsellers(locale),
+    getHomeFaq(locale),
   ]);
   const siteUrl = process.env.SITE_URL;
   const organization = {

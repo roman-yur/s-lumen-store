@@ -1,16 +1,18 @@
+import { useTranslations } from "next-intl";
 import Image from "next/image";
-import Link from "next/link";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { Link } from "@/lib/i18n/navigation";
 import type { HomeCategory } from "@/lib/home/data";
 
 export function Categories({ categories }: { categories: HomeCategory[] }) {
+  const t = useTranslations("home.categories");
   if (categories.length === 0) return null;
   return (
     <section
       aria-labelledby="categories-title"
       className="mx-auto w-full max-w-7xl py-12"
     >
-      <SectionHeading id="categories-title" title="Unsere Kategorien" />
+      <SectionHeading id="categories-title" title={t("title")} />
       <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
         {categories.map((category) => (
           <li key={category.id}>

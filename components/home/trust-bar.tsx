@@ -1,4 +1,5 @@
 import { Droplet, Leaf, Lock, Truck, type LucideIcon } from "lucide-react";
+import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import { HOME_CONTENT } from "@/content/home";
 
@@ -10,9 +11,10 @@ const ICONS: Record<(typeof HOME_CONTENT.trust)[number]["icon"], LucideIcon> = {
 };
 
 export function TrustBar() {
+  const t = useTranslations("home.trust");
   return (
     <section
-      aria-label="Unsere Versprechen"
+      aria-label={t("label")}
       className="border-y border-border bg-muted"
     >
       <ul className="mx-auto grid max-w-7xl grid-cols-2 px-4 md:grid-cols-4 md:px-8">
@@ -20,7 +22,7 @@ export function TrustBar() {
           const Icon = ICONS[item.icon];
 
           return (
-            <li key={item.title} className="py-5 md:py-8">
+            <li key={item.key} className="py-5 md:py-8">
               <div
                 className={cn(
                   "flex h-full items-center gap-4 px-4 py-2 md:px-8",
@@ -35,10 +37,10 @@ export function TrustBar() {
                 />
                 <div>
                   <p className="font-display text-lg font-medium leading-tight text-foreground md:text-2xl">
-                    {item.title}
+                    {t(`${item.key}.title`)}
                   </p>
                   <p className="mt-1 text-xs text-muted-foreground md:text-base">
-                    {item.text}
+                    {t(`${item.key}.text`)}
                   </p>
                 </div>
               </div>

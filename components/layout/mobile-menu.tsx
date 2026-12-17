@@ -1,8 +1,9 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { NavLink, focusRing } from "@/components/layout/nav-link";
+import { usePathname } from "@/lib/i18n/navigation";
 import type { NavItem } from "@/lib/site/navigation";
 import { cn } from "@/lib/utils";
 
@@ -10,6 +11,7 @@ const FOCUSABLE = "a[href], button:not([disabled])";
 const PANEL_ID = "mobile-menu";
 
 export function MobileMenu({ items }: { items: readonly NavItem[] }) {
+  const t = useTranslations("nav");
   const pathname = usePathname();
   // The menu is open only for the path it was opened on, so it closes on route change.
   const [openPath, setOpenPath] = useState<string | null>(null);
@@ -68,7 +70,7 @@ export function MobileMenu({ items }: { items: readonly NavItem[] }) {
         type="button"
         aria-expanded={open}
         aria-controls={PANEL_ID}
-        aria-label={open ? "Menü schließen" : "Menü öffnen"}
+        aria-label={open ? t("closeMenu") : t("openMenu")}
         onClick={() => (open ? close() : setOpenPath(pathname))}
         className={cn(
           focusRing,
@@ -95,7 +97,7 @@ export function MobileMenu({ items }: { items: readonly NavItem[] }) {
       <nav
         ref={panelRef}
         id={PANEL_ID}
-        aria-label="Hauptmenü"
+        aria-label={t("menu")}
         hidden={!open}
         className="absolute inset-x-0 top-full border-b border-border bg-background shadow-md"
       >
@@ -103,7 +105,7 @@ export function MobileMenu({ items }: { items: readonly NavItem[] }) {
           {items.map((item) => (
             <li key={item.href}>
               <NavLink href={item.href} className="block py-3 text-lg">
-                {item.label}
+                {t(item.labelKey)}
               </NavLink>
             </li>
           ))}
