@@ -1,0 +1,130 @@
+{
+  "common": {
+    "skipToContent": "Zum Inhalt springen"
+  },
+  "metadata": {
+    "siteName": "Sasha Lumen",
+    "home": {
+      "title": "Sasha Lumen – Kerzen und Duftsäckchen",
+      "description": "Handgemachte Kerzen und Duftsäckchen aus Deutschland. Entdecke Bestseller, Duftguide und Geschenksets."
+    },
+    "imprint": { "title": "Impressum" },
+    "privacy": { "title": "Datenschutz" },
+    "terms": { "title": "Allgemeine Geschäftsbedingungen" },
+    "withdrawal": { "title": "Widerruf" },
+    "shippingPayment": { "title": "Versand & Zahlung" }
+  },
+  "nav": {
+    "main": "Hauptnavigation",
+    "menu": "Hauptmenü",
+    "openMenu": "Menü öffnen",
+    "closeMenu": "Menü schließen",
+    "legal": "Rechtliches",
+    "candles": "Kerzen",
+    "sachets": "Duftsäckchen",
+    "giftSets": "Geschenksets",
+    "imprint": "Impressum",
+    "privacy": "Datenschutz",
+    "terms": "AGB",
+    "withdrawal": "Widerruf",
+    "shippingPayment": "Versand & Zahlung"
+  },
+  "cart": {
+    "labelEmpty": "Warenkorb, leer",
+    "labelCount": "Warenkorb, {count} Artikel"
+  },
+  "announcement": {
+    "freeShipping": "Kostenloser Versand ab {amount}"
+  },
+  "footer": {
+    "paymentNote": "Sichere Zahlung über Stripe. Alle Preise inkl. MwSt., zzgl. Versand.",
+    "shippingLink": "Versandkosten und Zahlungsarten"
+  },
+  "home": {
+    "hero": {
+      "eyebrow": "Kleine Rituale. Große Gemütlichkeit.",
+      "titleBefore": "Ein Licht, das sich nach",
+      "titleAccent": "Zuhause",
+      "titleAfter": "anfühlt.",
+      "subtitle": "Handgegossene Duftkerzen und liebevoll genähte Duftsäckchen – für ruhige Momente, warme Räume und Geschenke, die von Herzen kommen.",
+      "cta": "Jetzt entdecken",
+      "imageAlt": "Sasha Lumen Logo"
+    },
+    "trust": {
+      "label": "Unsere Versprechen",
+      "handcast": { "title": "Handgegossen", "text": "In kleinen Chargen" },
+      "scents": {
+        "title": "Natürliche Düfte",
+        "text": "Sorgfältig ausgewählt"
+      },
+      "shipping": { "title": "Schneller Versand", "text": "In 2–4 Werktagen" },
+      "payment": { "title": "Sichere Zahlung", "text": "Einfach & geschützt" }
+    },
+    "categories": {
+      "title": "Unsere Kategorien"
+    },
+    "bestsellers": {
+      "title": "Unsere Bestseller",
+      "badge": "Bestseller",
+      "vatNote": "inkl. MwSt."
+    },
+    "story": {
+      "title": "Unsere Geschichte",
+      "paragraphs": {
+        "origin": "Sasha Lumen begann mit einem Küchentisch, etwas Wachs und der Idee, Zuhause ein Stück wärmer zu machen.",
+        "craft": "Jede Kerze und jedes Duftsäckchen wird in kleinen Mengen von Hand gefertigt, mit Sorgfalt für Details und Düfte."
+      }
+    },
+    "benefits": {
+      "title": "Darum Sasha Lumen",
+      "items": {
+        "handcast": {
+          "title": "Handgegossen",
+          "text": "Jede Kerze entsteht in kleinen Chargen von Hand."
+        },
+        "scents": {
+          "title": "Besondere Düfte",
+          "text": "Ausgewählte Duftnoten für jede Stimmung und Jahreszeit."
+        },
+        "packaging": {
+          "title": "Schön verpackt",
+          "text": "Geschenkfertig verpackt, damit Freude sofort ankommt."
+        }
+      }
+    },
+    "scentGuide": {
+      "title": "Dein Duftguide",
+      "subtitle": "Finde die Duftrichtung, die zu dir passt.",
+      "items": {
+        "warm": {
+          "title": "Warm & gemütlich",
+          "notes": "Vanille, Zimt, Tonkabohne"
+        },
+        "fresh": {
+          "title": "Frisch & leicht",
+          "notes": "Zitrus, Bergamotte, Minze"
+        },
+        "floral": {
+          "title": "Blumig & weich",
+          "notes": "Lavendel, Rose, Jasmin"
+        },
+        "woody": {
+          "title": "Holzig & ruhig",
+          "notes": "Zeder, Sandelholz, Moos"
+        }
+      }
+    },
+    "gift": {
+      "title": "Das passende Geschenk",
+      "text": "Unsere Geschenksets sind liebevoll zusammengestellt und sofort verschenkbar.",
+      "cta": "Geschenksets ansehen"
+    },
+    "newsletter": {
+      "title": "Newsletter",
+      "text": "Bald erfährst du hier als Erste:r von neuen Düften und Aktionen."
+    },
+    "faq": {
+      "title": "Häufige Fragen"
+    }
+  }
+}

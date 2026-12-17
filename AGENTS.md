@@ -45,6 +45,12 @@ Sanity schemas in `/sanity`, queries in `lib/sanity`, checkout in `app/api/check
 - Route handlers need the raw body for webhook verification (`await req.text()`).
 - Past mistakes and fixes: see `docs/agent-lessons.md`. Add a line there whenever a failure is caught.
 
+## i18n rules
+- No raw `next/link` (or `redirect`/`usePathname` from `next/navigation`) for internal links; import them from `lib/i18n/navigation.ts` (ESLint enforces this).
+- No hard-coded user-facing strings in `app/` and `components/`; use `messages/<locale>.json` via next-intl.
+- Link via canonical route names (e.g. `/candles`); never write localized paths like `/kerzen` in code.
+- Read Sanity text fields only through `pickLocalized(value, locale)`.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know

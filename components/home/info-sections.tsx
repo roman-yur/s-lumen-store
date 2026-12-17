@@ -1,19 +1,20 @@
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { buttonVariants } from "@/components/ui/button";
 import { SectionHeading } from "@/components/ui/section-heading";
 import { HOME_CONTENT } from "@/content/home";
+import { Link } from "@/lib/i18n/navigation";
 
 export function BrandStory() {
-  const { title, paragraphs } = HOME_CONTENT.story;
+  const t = useTranslations("home.story");
   return (
     <section
       aria-labelledby="story-title"
       className="mx-auto w-full max-w-3xl py-12 text-center"
     >
-      <SectionHeading id="story-title" title={title} align="center" />
+      <SectionHeading id="story-title" title={t("title")} align="center" />
       <div className="mt-6 space-y-4 text-muted-foreground">
-        {paragraphs.map((text) => (
-          <p key={text}>{text}</p>
+        {HOME_CONTENT.story.paragraphs.map((key) => (
+          <p key={key}>{t(`paragraphs.${key}`)}</p>
         ))}
       </div>
     </section>
@@ -21,21 +22,22 @@ export function BrandStory() {
 }
 
 export function Benefits() {
-  const { title, items } = HOME_CONTENT.benefits;
+  const t = useTranslations("home.benefits");
   return (
     <section
       aria-labelledby="benefits-title"
       className="mx-auto w-full max-w-7xl py-12"
     >
-      <SectionHeading id="benefits-title" title={title} align="center" />
+      <SectionHeading id="benefits-title" title={t("title")} align="center" />
       <ul className="mt-8 grid gap-6 md:grid-cols-3">
-        {items.map((item) => (
-          <li
-            key={item.title}
-            className="rounded-lg border border-border bg-card p-6"
-          >
-            <h3 className="font-display text-xl font-semibold">{item.title}</h3>
-            <p className="mt-2 text-muted-foreground">{item.text}</p>
+        {HOME_CONTENT.benefits.items.map((key) => (
+          <li key={key} className="rounded-lg border border-border bg-card p-6">
+            <h3 className="font-display text-xl font-semibold">
+              {t(`items.${key}.title`)}
+            </h3>
+            <p className="mt-2 text-muted-foreground">
+              {t(`items.${key}.text`)}
+            </p>
           </li>
         ))}
       </ul>
@@ -44,7 +46,7 @@ export function Benefits() {
 }
 
 export function ScentGuide() {
-  const { title, subtitle, items } = HOME_CONTENT.scentGuide;
+  const t = useTranslations("home.scentGuide");
   return (
     <section
       aria-labelledby="scent-title"
@@ -52,15 +54,19 @@ export function ScentGuide() {
     >
       <SectionHeading
         id="scent-title"
-        title={title}
-        subtitle={subtitle}
+        title={t("title")}
+        subtitle={t("subtitle")}
         align="center"
       />
       <ul className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-        {items.map((item) => (
-          <li key={item.title} className="rounded-lg bg-muted p-6">
-            <h3 className="font-display text-xl font-semibold">{item.title}</h3>
-            <p className="mt-2 text-sm text-muted-foreground">{item.notes}</p>
+        {HOME_CONTENT.scentGuide.items.map((key) => (
+          <li key={key} className="rounded-lg bg-muted p-6">
+            <h3 className="font-display text-xl font-semibold">
+              {t(`items.${key}.title`)}
+            </h3>
+            <p className="mt-2 text-sm text-muted-foreground">
+              {t(`items.${key}.notes`)}
+            </p>
           </li>
         ))}
       </ul>
@@ -69,7 +75,7 @@ export function ScentGuide() {
 }
 
 export function GiftBanner() {
-  const { title, text, cta } = HOME_CONTENT.gift;
+  const t = useTranslations("home.gift");
   return (
     <section
       aria-labelledby="gift-title"
@@ -77,22 +83,22 @@ export function GiftBanner() {
     >
       <SectionHeading
         id="gift-title"
-        title={title}
-        subtitle={text}
+        title={t("title")}
+        subtitle={t("text")}
         align="center"
       />
       <Link
-        href={cta.href}
+        href={HOME_CONTENT.gift.cta.href}
         className={buttonVariants({ size: "lg", className: "mt-6" })}
       >
-        {cta.label}
+        {t("cta")}
       </Link>
     </section>
   );
 }
 
 export function NewsletterPlaceholder() {
-  const { title, text } = HOME_CONTENT.newsletter;
+  const t = useTranslations("home.newsletter");
   return (
     <section
       aria-labelledby="newsletter-title"
@@ -100,8 +106,8 @@ export function NewsletterPlaceholder() {
     >
       <SectionHeading
         id="newsletter-title"
-        title={title}
-        subtitle={text}
+        title={t("title")}
+        subtitle={t("text")}
         align="center"
       />
     </section>

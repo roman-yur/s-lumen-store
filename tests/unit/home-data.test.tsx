@@ -1,4 +1,4 @@
-import { cleanup, render, screen } from "@testing-library/react";
+import { cleanup, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Categories } from "@/components/home/categories";
 import { Faq } from "@/components/home/faq";
@@ -10,6 +10,7 @@ import {
   normalizeProducts,
 } from "@/lib/home/data";
 import { resolveSanityImage } from "@/lib/sanity/image";
+import { renderWithIntl as render } from "./helpers/intl";
 
 beforeEach(() => {
   vi.stubEnv("NEXT_PUBLIC_SANITY_PROJECT_ID", "abc123");
@@ -65,7 +66,7 @@ describe("normalizers", () => {
         { _id: "2", title: "Kerzen", slug: "kerzen" },
       ]),
     ).toMatchObject([
-      { id: "2", typeKey: "candles", legacyKey: true, href: "/kerzen" },
+      { id: "2", typeKey: "candles", legacyKey: true, href: "/candles" },
     ]);
   });
 
@@ -83,9 +84,9 @@ describe("normalizers", () => {
       { _id: "d", title: "Unbekannt", slug: "unbekannt" },
     ]);
     expect(result.map((c) => [c.id, c.typeKey, c.legacyKey, c.href])).toEqual([
-      ["a", "candles", false, "/kerzen"],
-      ["c", "sachets", true, "/duftsaeckchen"],
-      ["b", "sets", false, "/geschenksets"],
+      ["a", "candles", false, "/candles"],
+      ["c", "sachets", true, "/sachets"],
+      ["b", "sets", false, "/gift-sets"],
     ]);
     expect(normalizeCategories([])).toEqual([]);
   });

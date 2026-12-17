@@ -56,24 +56,29 @@ Rules that follow from this:
 
 ```
 /app
-  (shop)/page.tsx                  landing
-  (shop)/kerzen/page.tsx           category pages: kerzen, duftsaeckchen, geschenksets
-  (shop)/produkt/[slug]/page.tsx
-  (shop)/warenkorb/page.tsx
-  (shop)/danke/page.tsx
-  (legal)/impressum|datenschutz|agb|widerruf|versand-zahlung/page.tsx
+  [locale]/layout.tsx              root layout (html lang, next-intl provider)
+  [locale]/(shop)/page.tsx         landing
+  [locale]/(shop)/candles/page.tsx category pages: candles, sachets, gift-sets (internal names, see section 20)
+  [locale]/(shop)/product/[slug]/page.tsx
+  [locale]/(shop)/cart/page.tsx
+  [locale]/(shop)/thank-you/page.tsx
+  [locale]/(legal)/imprint|privacy|terms|withdrawal|shipping-payment/page.tsx
+  (tools)/layout.tsx               root layout for /studio and /_dev/ui (no locale handling)
   api/checkout/route.ts
   api/cart/validate/route.ts
   api/stripe/webhook/route.ts
   api/revalidate/route.ts
   studio/[[...tool]]/page.tsx
   sitemap.ts, robots.ts, not-found.tsx
+/proxy.ts      next-intl request interception (Next.js 16 name for middleware)
+/messages     de.json (UI strings by feature namespace)
 /components   ui primitives (Button, Badge, SectionHeading) and feature components
 /lib
   sanity/{client.ts,queries.ts,image.ts}
   stripe.ts
   cart/{types.ts,store.tsx,pricing.ts}
   env.ts                           Zod-validated env, fail fast
+  i18n/{routing,navigation,request,localized,metadata,sitemap}.ts
 /content      static German copy and legal texts (mdx)
 /sanity       schemaTypes, structure, sanity.config.ts
 /tests        unit/ and e2e/
@@ -165,7 +170,7 @@ Phase 2 type **review**: `product` ref, `rating` 1..5, `text`, `displayName`, `v
 - Images via `next/image` with Sanity CDN, explicit sizes, AVIF/WebP, correct `alt`.
 - Fonts self-hosted through `next/font` (no Google Fonts CDN requests; relevant for German data protection).
 - Targets (mobile Lighthouse): Performance >= 90, Accessibility >= 95, SEO >= 95.
-- `lang="de"` on `<html>`.
+- `lang` on `<html>` comes from the active locale (`de`). Canonical and `alternates.languages` are built by `lib/i18n/metadata.ts` for enabled locales only (plus `x-default`); `app/sitemap.ts` uses the same route config. See section 20.
 
 ## 12. German compliance checklist (engineering view, not legal advice)
 
@@ -256,6 +261,13 @@ Principle: start minimal, add only after a real, repeated failure. Every additio
 
 - M6-1 Production env, domain, live Stripe keys, live smoke test, rollback note. AC: `docs/LAUNCH.md` fully ticked by the owner.
 
+**I18N (German only at launch)**
+
+- I18N-1 i18n foundation: next-intl, locale routing with localized pathnames, `messages/de.json`, locale-aware data layer with `pickLocalized`, metadata/sitemap helpers, navigation wrapper + ESLint rule. AC: German site unchanged, `/en` returns 404.
+- I18N-2 English: `messages/en.json` and pathnames for `en`, enable via `ENABLED_LOCALES`.
+- I18N-3 Sanity content localization and migration (plain strings to `{ _key, value }` arrays).
+- I18N-4 Language switcher, hreflang, Stripe/e-mail/legal in English.
+
 **Phase 2 (separate planning)**: verified-purchase review flow with signed tokens, Resend invites, moderation in Studio, `AggregateRating` markup only after real reviews exist.
 
 ## 18. Definition of Done (every PR)
@@ -266,6 +278,37 @@ Principle: start minimal, add only after a real, repeated failure. Every additio
 - UI: German copy, responsive, keyboard accessible, `alt` texts, axe clean.
 - PR description filled per template with evidence (commands and output, preview URL, screenshots for UI).
 - Docs updated if behaviour, env vars or architecture changed.
+
+## 20. Internationalization
+
+Foundation from I18N-1. German is the only enabled locale; English is planned.
+
+- Library: `next-intl` (exact version pinned). Request interception lives in `proxy.ts` (the Next.js 16 name for `middleware`).
+- Locales: `PLANNED_LOCALES = de, en`; `ENABLED_LOCALES` (in `lib/i18n/routing.ts`) controls what is served. `de` is the default with no URL prefix (`localePrefix: "as-needed"`). `/en/...` returns 404 while `en` is not enabled. A unit test fails if an enabled locale lacks a pathname for any canonical route.
+- Internal routes are English and fixed in code; public paths are localized. Studio, `/api/**`, `/_next`, `/_dev` and static files are excluded from locale handling.
+- All internal links, redirects and navigation hooks come from `lib/i18n/navigation.ts`. Raw `next/link` is blocked by ESLint.
+- UI strings live in `messages/<locale>.json` (namespaced by feature). Sanity content and legal texts (mdx) are not part of the messages.
+- Catalog and home data functions take a `locale`; text fields are read only via `pickLocalized(value, locale)` (plain string today, `{ _key: locale, value }[]` later, fallback German).
+- Price and date formatting use the active locale (`lib/site/format.ts`).
+
+| Canonical route     | German path        |
+| ------------------- | ------------------ |
+| `/`                 | `/`                |
+| `/shop`             | `/shop`            |
+| `/candles`          | `/kerzen`          |
+| `/sachets`          | `/duftsaeckchen`   |
+| `/gift-sets`        | `/geschenksets`    |
+| `/scents`           | `/duefte`          |
+| `/product/[slug]`   | `/produkt/[slug]`  |
+| `/cart`             | `/warenkorb`       |
+| `/thank-you`        | `/danke`           |
+| `/imprint`          | `/impressum`       |
+| `/privacy`          | `/datenschutz`     |
+| `/terms`            | `/agb`             |
+| `/withdrawal`       | `/widerruf`        |
+| `/shipping-payment` | `/versand-zahlung` |
+
+Adding English requires: `messages/en.json`, `en` pathnames for every canonical route, content localization in Sanity (I18N-3), hreflang/alternates and a language switcher (I18N-4), and a legal review of translated legal texts.
 
 ## 19. Open questions for the owner (answer before M4)
 

@@ -3,6 +3,17 @@ import {
   resolveCategoryTypeKey,
   type CategoryTypeKey,
 } from "@/lib/catalog/category-type";
+import {
+  localizedTextSchema,
+  pickLocalized,
+  requiredLocalizedTextSchema,
+} from "@/lib/i18n/localized";
+import {
+  DEFAULT_LOCALE,
+  type Locale,
+  type ProductRoute,
+  type StaticRoute,
+} from "@/lib/i18n/routing";
 import { categoryHref } from "@/lib/routes/categories";
 import { sanityFetch } from "@/lib/sanity/fetch";
 import { resolveSanityImage, sanityImageSchema } from "@/lib/sanity/image";
@@ -21,19 +32,19 @@ export const FAQ_QUERY = `*[_type == "faqItem"] | order(sortOrder asc){_id, ques
 
 const categoryRowSchema = z.object({
   _id: z.string(),
-  title: z.string().min(1),
+  title: requiredLocalizedTextSchema,
   slug: z.string().min(1),
   typeKey: z.string().nullish(),
   sortOrder: z.number().nullish(),
-  description: z.string().nullish(),
+  description: localizedTextSchema.nullish(),
   image: sanityImageSchema.nullish(),
 });
 
 const productRowSchema = z.object({
   _id: z.string(),
-  name: z.string().min(1),
+  name: requiredLocalizedTextSchema,
   slug: z.string().min(1),
-  shortDescription: z.string().nullish(),
+  shortDescription: localizedTextSchema.nullish(),
   price: z.number().nonnegative(),
   scentNotes: z.array(z.string()).nullish(),
   category: z.string().nullish(),
@@ -42,8 +53,8 @@ const productRowSchema = z.object({
 
 const faqRowSchema = z.object({
   _id: z.string(),
-  question: z.string().min(1),
-  answer: z.string().min(1),
+  question: requiredLocalizedTextSchema,
+  answer: requiredLocalizedTextSchema,
 });
 
 export interface HomeImage {
@@ -59,7 +70,7 @@ export interface HomeCategory {
   /** True when typeKey was derived from the slug (key not set in Studio yet). */
   legacyKey: boolean;
   title: string;
-  href: string;
+  href: StaticRoute;
   description: string | null;
   image: HomeImage | null;
 }
@@ -67,7 +78,7 @@ export interface HomeCategory {
 export interface HomeProduct {
   id: string;
   name: string;
-  href: string;
+  href: ProductRoute;
   shortDescription: string | null;
   price: number;
   scentNotes: string[];
@@ -104,10 +115,14 @@ function imageResolver() {
 
 const DEFAULT_SORT_ORDER = 100;
 
-export function normalizeCategories(raw: unknown): HomeCategory[] {
+export function normalizeCategories(
+  raw: unknown,
+  locale: Locale = DEFAULT_LOCALE,
+): HomeCategory[] {
   const resolve = imageResolver();
   return parseRows(categoryRowSchema, raw)
     .flatMap((row) => {
+      const title = pickLocalized(row.title, locale);
       const key = resolveCategoryTypeKey(row.typeKey, row.slug);
       if (!key) return [];
       return [
@@ -117,10 +132,10 @@ export function normalizeCategories(raw: unknown): HomeCategory[] {
             id: row._id,
             typeKey: key.typeKey,
             legacyKey: key.legacyKey,
-            title: row.title,
+            title,
             href: categoryHref(key.typeKey),
-            description: row.description?.trim() || null,
-            image: resolve(row.image, row.title),
+            description: pickLocalized(row.description, locale).trim() || null,
+            image: resolve(row.image, title),
           },
         },
       ];
@@ -129,40 +144,55 @@ export function normalizeCategories(raw: unknown): HomeCategory[] {
     .map((entry) => entry.category);
 }
 
-export function normalizeProducts(raw: unknown): HomeProduct[] {
+export function normalizeProducts(
+  raw: unknown,
+  locale: Locale = DEFAULT_LOCALE,
+): HomeProduct[] {
   const resolve = imageResolver();
   return parseRows(productRowSchema, raw)
     .slice(0, 4)
-    .map((row) => ({
-      id: row._id,
-      name: row.name,
-      href: `/produkte/${row.slug}`,
-      shortDescription: row.shortDescription?.trim() || null,
-      price: row.price,
-      scentNotes: row.scentNotes ?? [],
-      image: resolve(row.image, row.name),
-    }));
+    .map((row) => {
+      const name = pickLocalized(row.name, locale);
+      return {
+        id: row._id,
+        name,
+        href: { pathname: "/product/[slug]", params: { slug: row.slug } },
+        shortDescription:
+          pickLocalized(row.shortDescription, locale).trim() || null,
+        price: row.price,
+        scentNotes: row.scentNotes ?? [],
+        image: resolve(row.image, name),
+      };
+    });
 }
 
-export function normalizeFaq(raw: unknown): HomeFaq[] {
+export function normalizeFaq(
+  raw: unknown,
+  locale: Locale = DEFAULT_LOCALE,
+): HomeFaq[] {
   return parseRows(faqRowSchema, raw).map((row) => ({
     id: row._id,
-    question: row.question,
-    answer: row.answer,
+    question: pickLocalized(row.question, locale),
+    answer: pickLocalized(row.answer, locale),
   }));
 }
 
 /** Never throws: the landing page must render even if Sanity is unreachable. */
-async function safeFetch<T>(query: string, normalize: (raw: unknown) => T[]) {
+async function safeFetch<T>(
+  query: string,
+  normalize: (raw: unknown, locale: Locale) => T[],
+  locale: Locale,
+) {
   try {
-    return normalize(await sanityFetch<unknown>(query));
+    return normalize(await sanityFetch<unknown>(query), locale);
   } catch {
     return [];
   }
 }
 
-export const getHomeCategories = () =>
-  safeFetch(CATEGORIES_QUERY, normalizeCategories);
-export const getHomeBestsellers = () =>
-  safeFetch(BESTSELLERS_QUERY, normalizeProducts);
-export const getHomeFaq = () => safeFetch(FAQ_QUERY, normalizeFaq);
+export const getHomeCategories = (locale: Locale) =>
+  safeFetch(CATEGORIES_QUERY, normalizeCategories, locale);
+export const getHomeBestsellers = (locale: Locale) =>
+  safeFetch(BESTSELLERS_QUERY, normalizeProducts, locale);
+export const getHomeFaq = (locale: Locale) =>
+  safeFetch(FAQ_QUERY, normalizeFaq, locale);

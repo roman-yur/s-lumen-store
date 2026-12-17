@@ -1,5 +1,6 @@
-import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { NavLink, focusRing } from "@/components/layout/nav-link";
+import { Link } from "@/lib/i18n/navigation";
 import { LEGAL_NAV } from "@/lib/site/navigation";
 import type { SiteSettings } from "@/lib/site/settings";
 import { cn } from "@/lib/utils";
@@ -18,6 +19,7 @@ export function Footer({
   settings: SiteSettings;
   year?: number;
 }) {
+  const t = useTranslations();
   return (
     <footer className="border-t border-border bg-muted">
       <div className="mx-auto grid w-full max-w-7xl gap-8 px-4 py-10 sm:px-6 md:grid-cols-3 lg:px-8">
@@ -52,7 +54,7 @@ export function Footer({
             </ul>
           )}
         </div>
-        <nav aria-label="Rechtliches">
+        <nav aria-label={t("nav.legal")}>
           <ul className="space-y-2 text-sm">
             {LEGAL_NAV.map((item) => (
               <li key={item.href}>
@@ -61,19 +63,19 @@ export function Footer({
                   className="inline-block py-1 hover:underline"
                   activeClassName="font-semibold underline"
                 >
-                  {item.label}
+                  {t(`nav.${item.labelKey}`)}
                 </NavLink>
               </li>
             ))}
           </ul>
         </nav>
         <p className="text-sm text-muted-foreground">
-          Sichere Zahlung über Stripe. Alle Preise inkl. MwSt., zzgl. Versand.{" "}
+          {t("footer.paymentNote")}{" "}
           <Link
-            href="/versand-zahlung"
+            href="/shipping-payment"
             className={cn(focusRing, "rounded-sm text-foreground underline")}
           >
-            Versandkosten und Zahlungsarten
+            {t("footer.shippingLink")}
           </Link>
         </p>
       </div>

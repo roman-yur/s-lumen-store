@@ -11,3 +11,4 @@ minimumReleaseAgeExclude:
   - "@sanity/vision@7.0.0"
   - get-it@9.8.0
   - sanity@7.0.0
+  - next-intl@4.17.4

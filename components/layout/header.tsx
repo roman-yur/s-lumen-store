@@ -1,8 +1,9 @@
+import { useTranslations } from "next-intl";
 import Image from "next/image";
-import Link from "next/link";
 import { CartLink } from "@/components/layout/cart-link";
 import { MobileMenu } from "@/components/layout/mobile-menu";
 import { NavLink, focusRing } from "@/components/layout/nav-link";
+import { Link } from "@/lib/i18n/navigation";
 import { MAIN_NAV } from "@/lib/site/navigation";
 import { cn } from "@/lib/utils";
 
@@ -15,6 +16,7 @@ export function Header({
   shopDescription: string;
   cartCount?: number;
 }) {
+  const t = useTranslations("nav");
   return (
     <header className="relative border-b border-border bg-card">
       <div className="mx-auto flex h-16 w-full max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
@@ -43,12 +45,12 @@ export function Header({
           </span>
         </Link>
 
-        <nav aria-label="Hauptnavigation" className="hidden lg:block">
+        <nav aria-label={t("main")} className="hidden lg:block">
           <ul className="flex items-center gap-8">
             {MAIN_NAV.map((item) => (
               <li key={item.href}>
                 <NavLink href={item.href} className="py-2 text-sm font-medium">
-                  {item.label}
+                  {t(item.labelKey)}
                 </NavLink>
               </li>
             ))}

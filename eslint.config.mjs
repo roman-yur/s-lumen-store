@@ -7,6 +7,36 @@ export default defineConfig([
   ...nextVitals,
   ...nextTs,
   prettier,
+  {
+    // Internal links, redirects and path hooks come from lib/i18n/navigation.ts.
+    files: ["**/*.{ts,tsx,js,mjs}"],
+    ignores: ["lib/i18n/navigation.ts"],
+    rules: {
+      "no-restricted-imports": [
+        "error",
+        {
+          paths: [
+            {
+              name: "next/link",
+              message:
+                "Use Link from '@/lib/i18n/navigation' for internal links.",
+            },
+            {
+              name: "next/navigation",
+              importNames: [
+                "redirect",
+                "permanentRedirect",
+                "usePathname",
+                "useRouter",
+              ],
+              message:
+                "Use redirect/usePathname/useRouter from '@/lib/i18n/navigation'.",
+            },
+          ],
+        },
+      ],
+    },
+  },
   globalIgnores([
     ".next/**",
     "out/**",

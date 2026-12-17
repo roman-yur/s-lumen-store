@@ -1,18 +1,21 @@
+import { useLocale, useTranslations } from "next-intl";
 import Image from "next/image";
-import Link from "next/link";
 import { Badge } from "@/components/ui/badge";
 import { SectionHeading } from "@/components/ui/section-heading";
+import { Link } from "@/lib/i18n/navigation";
 import type { HomeProduct } from "@/lib/home/data";
 import { formatEuro } from "@/lib/site/format";
 
 export function Bestsellers({ products }: { products: HomeProduct[] }) {
+  const t = useTranslations("home.bestsellers");
+  const locale = useLocale();
   if (products.length === 0) return null;
   return (
     <section
       aria-labelledby="bestsellers-title"
       className="mx-auto w-full max-w-7xl py-12"
     >
-      <SectionHeading id="bestsellers-title" title="Unsere Bestseller" />
+      <SectionHeading id="bestsellers-title" title={t("title")} />
       <ul className="mt-8 grid grid-cols-2 gap-6 lg:grid-cols-4">
         {products.map((product) => (
           <li key={product.id}>
@@ -31,7 +34,7 @@ export function Bestsellers({ products }: { products: HomeProduct[] }) {
                   />
                 ) : null}
                 <Badge variant="bestseller" className="absolute top-2 left-2">
-                  Bestseller
+                  {t("badge")}
                 </Badge>
               </div>
               <div className="p-4">
@@ -44,9 +47,9 @@ export function Bestsellers({ products }: { products: HomeProduct[] }) {
                   </p>
                 ) : null}
                 <p className="mt-2 font-medium">
-                  {formatEuro(product.price)}{" "}
+                  {formatEuro(product.price, locale)}{" "}
                   <span className="text-xs font-normal text-muted-foreground">
-                    inkl. MwSt.
+                    {t("vatNote")}
                   </span>
                 </p>
               </div>

@@ -1,10 +1,14 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { MobileMenu } from "@/components/layout/mobile-menu";
 import { MAIN_NAV } from "@/lib/site/navigation";
+import { renderWithIntl as render } from "./helpers/intl";
 
 let pathname = "/";
-vi.mock("next/navigation", () => ({ usePathname: () => pathname }));
+vi.mock("@/lib/i18n/navigation", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/i18n/navigation")>()),
+  usePathname: () => pathname,
+}));
 
 beforeEach(() => {
   pathname = "/";
@@ -61,7 +65,7 @@ describe("MobileMenu", () => {
   it("closes on route change and marks the active link", () => {
     const { rerender } = render(<MobileMenu items={MAIN_NAV} />);
     fireEvent.click(toggle());
-    pathname = "/kerzen";
+    pathname = "/candles";
     rerender(<MobileMenu items={MAIN_NAV} />);
     expect(toggle().getAttribute("aria-expanded")).toBe("false");
     expect(

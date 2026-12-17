@@ -1,7 +1,7 @@
 "use client";
 
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { Link, usePathname } from "@/lib/i18n/navigation";
+import type { StaticRoute } from "@/lib/i18n/routing";
 import { cn } from "@/lib/utils";
 import { isActivePath } from "@/lib/site/navigation";
 
@@ -14,7 +14,7 @@ export function NavLink({
   activeClassName = "text-accent-text underline underline-offset-4",
   children,
 }: {
-  href: string;
+  href: StaticRoute;
   className?: string;
   activeClassName?: string;
   children: React.ReactNode;
