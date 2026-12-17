@@ -56,3 +56,15 @@ export function validateScentFamily(
   if (isUnscented || family?._ref) return true;
   return "Bitte eine Duftfamilie wählen (außer bei „Ohne Duft“).";
 }
+
+/** typeKey must be set and no other category may use it. */
+export function validateUniqueTypeKey(
+  typeKey: string | undefined,
+  otherCategoriesWithKey: number,
+): true | string {
+  if (!typeKey) return "Bitte einen Typ-Schlüssel wählen.";
+  if (otherCategoriesWithKey > 0) {
+    return "Dieser Typ-Schlüssel wird bereits von einer anderen Kategorie verwendet.";
+  }
+  return true;
+}

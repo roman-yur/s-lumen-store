@@ -5,6 +5,7 @@ import {
   validatePrice,
   validateScentFamily,
   validateUniqueScents,
+  validateUniqueTypeKey,
 } from "@/sanity/lib/validation";
 
 describe("hasMaxTwoDecimals", () => {
@@ -103,5 +104,19 @@ describe("validateScentFamily", () => {
 
   it("does not require a family for the unscented variant", () => {
     expect(validateScentFamily(undefined, true)).toBe(true);
+  });
+});
+
+describe("validateUniqueTypeKey", () => {
+  it("requires a key", () => {
+    expect(validateUniqueTypeKey(undefined, 0)).toMatch(/Typ-Schlüssel/);
+  });
+
+  it("accepts a key no other category uses", () => {
+    expect(validateUniqueTypeKey("candles", 0)).toBe(true);
+  });
+
+  it("rejects a key used by another category", () => {
+    expect(validateUniqueTypeKey("candles", 1)).toMatch(/bereits/);
   });
 });
