@@ -1,5 +1,6 @@
 import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { Categories } from "@/components/home/categories";
 import { Faq } from "@/components/home/faq";
 import {
   BESTSELLERS_QUERY,
@@ -23,6 +24,7 @@ afterEach(() => {
 describe("queries", () => {
   it("sorts categories by sortOrder", () => {
     expect(CATEGORIES_QUERY).toContain("order(sortOrder asc)");
+    expect(CATEGORIES_QUERY).toContain("typeKey");
   });
 
   it("selects only in-stock bestsellers, max 4, sorted", () => {
@@ -62,7 +64,30 @@ describe("normalizers", () => {
         { _id: "1" },
         { _id: "2", title: "Kerzen", slug: "kerzen" },
       ]),
-    ).toMatchObject([{ id: "2", href: "/kerzen", image: null }]);
+    ).toMatchObject([
+      { id: "2", typeKey: "candles", legacyKey: true, href: "/kerzen" },
+    ]);
+  });
+
+  it("uses typeKey for the link, orders by sortOrder and handles zero categories", () => {
+    const result = normalizeCategories([
+      { _id: "b", title: "Sets", slug: "x", typeKey: "sets", sortOrder: 30 },
+      {
+        _id: "a",
+        title: "Kerzen",
+        slug: "kerzen-neu",
+        typeKey: "candles",
+        sortOrder: 10,
+      },
+      { _id: "c", title: "Säckchen", slug: "duftsaeckchen", sortOrder: 20 },
+      { _id: "d", title: "Unbekannt", slug: "unbekannt" },
+    ]);
+    expect(result.map((c) => [c.id, c.typeKey, c.legacyKey, c.href])).toEqual([
+      ["a", "candles", false, "/kerzen"],
+      ["c", "sachets", true, "/duftsaeckchen"],
+      ["b", "sets", false, "/geschenksets"],
+    ]);
+    expect(normalizeCategories([])).toEqual([]);
   });
 
   it("caps products at four", () => {
@@ -79,6 +104,30 @@ describe("normalizers", () => {
     expect(
       normalizeProducts([{ _id: "1", name: "A", slug: "a", price: "x" }]),
     ).toEqual([]);
+  });
+});
+
+describe("Categories", () => {
+  it("renders tiles without description or image and links via categoryHref", () => {
+    render(
+      <Categories
+        categories={normalizeCategories([
+          { _id: "1", title: "Kerzen", slug: "kerzen" },
+          { _id: "2", title: "Sets", slug: "s", typeKey: "sets" },
+        ])}
+      />,
+    );
+    expect(
+      screen.getByRole("link", { name: /Kerzen/ }).getAttribute("href"),
+    ).toBe("/kerzen");
+    expect(
+      screen.getByRole("link", { name: /Sets/ }).getAttribute("href"),
+    ).toBe("/geschenksets");
+  });
+
+  it("renders nothing without categories", () => {
+    const { container } = render(<Categories categories={[]} />);
+    expect(container.firstChild).toBeNull();
   });
 });
 

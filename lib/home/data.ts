@@ -1,10 +1,15 @@
 import { z } from "zod";
+import {
+  resolveCategoryTypeKey,
+  type CategoryTypeKey,
+} from "@/lib/catalog/category-type";
+import { categoryHref } from "@/lib/routes/categories";
 import { sanityFetch } from "@/lib/sanity/fetch";
 import { resolveSanityImage, sanityImageSchema } from "@/lib/sanity/image";
 import { getSanityPublicEnv } from "@/sanity/env";
 
 export const CATEGORIES_QUERY = `*[_type == "category" && defined(slug.current)] | order(sortOrder asc){
-  _id, title, "slug": slug.current, description, image{asset, alt}
+  _id, title, "slug": slug.current, typeKey, sortOrder, description, image{asset, alt}
 }`;
 
 export const BESTSELLERS_QUERY = `*[_type == "product" && badge == "bestseller" && inStock == true && defined(slug.current)] | order(sortOrder asc)[0...4]{
@@ -18,6 +23,8 @@ const categoryRowSchema = z.object({
   _id: z.string(),
   title: z.string().min(1),
   slug: z.string().min(1),
+  typeKey: z.string().nullish(),
+  sortOrder: z.number().nullish(),
   description: z.string().nullish(),
   image: sanityImageSchema.nullish(),
 });
@@ -48,6 +55,9 @@ export interface HomeImage {
 
 export interface HomeCategory {
   id: string;
+  typeKey: CategoryTypeKey;
+  /** True when typeKey was derived from the slug (key not set in Studio yet). */
+  legacyKey: boolean;
   title: string;
   href: string;
   description: string | null;
@@ -92,15 +102,31 @@ function imageResolver() {
     );
 }
 
+const DEFAULT_SORT_ORDER = 100;
+
 export function normalizeCategories(raw: unknown): HomeCategory[] {
   const resolve = imageResolver();
-  return parseRows(categoryRowSchema, raw).map((row) => ({
-    id: row._id,
-    title: row.title,
-    href: `/${row.slug}`,
-    description: row.description?.trim() || null,
-    image: resolve(row.image, row.title),
-  }));
+  return parseRows(categoryRowSchema, raw)
+    .flatMap((row) => {
+      const key = resolveCategoryTypeKey(row.typeKey, row.slug);
+      if (!key) return [];
+      return [
+        {
+          sortOrder: row.sortOrder ?? DEFAULT_SORT_ORDER,
+          category: {
+            id: row._id,
+            typeKey: key.typeKey,
+            legacyKey: key.legacyKey,
+            title: row.title,
+            href: categoryHref(key.typeKey),
+            description: row.description?.trim() || null,
+            image: resolve(row.image, row.title),
+          },
+        },
+      ];
+    })
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .map((entry) => entry.category);
 }
 
 export function normalizeProducts(raw: unknown): HomeProduct[] {

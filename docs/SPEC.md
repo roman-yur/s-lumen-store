@@ -108,7 +108,7 @@ Effective availability of a scent on a product = `product.inStock && scent.activ
 
 **Rule:** `category` means product TYPE (Kerzen, Duftsäckchen, Geschenksets). Scent families are their own document type (`scentFamily`).
 
-**category**: `title`, `slug`, `description`, `image`, `sortOrder`.
+**category**: `title`, `slug`, `typeKey`, `description`, `image`, `sortOrder`. `typeKey` is a required string (dropdown `candles` | `sachets` | `sets`, German title "Typ-Schlüssel"), unique across categories, and is the stable identifier of the product type. Slugs are display/URL data and are NOT identifiers (URLs will be localized in I18N-1). Code identifies categories by `typeKey` (`CategoryTypeKey` in `lib/catalog/category-type.ts`); while a key is missing it is derived from the slug (`kerzen`→`candles`, `duftsaeckchen`→`sachets`, `geschenksets`→`sets`) and flagged `legacyKey`. Category links go through `categoryHref(typeKey)` in `lib/routes/categories.ts`. `pnpm check:catalog` is a read-only data check.
 **siteSettings** (singleton): shop name, contact email, free-shipping threshold (EUR), announcement bar text, social links.
 Studio requirements: custom structure with Produkte / Kategorien / Düfte / Duftfamilien / Einstellungen; German field titles and helper text for every field; preview shows image + name + price; singleton for settings. The editor must never see English or technical jargon.
 
@@ -234,7 +234,7 @@ Principle: start minimal, add only after a real, repeated failure. Every additio
 - M1-1 Studio at `/studio`, schemas product/category/siteSettings, German labels, custom desk structure. AC: owner can create a product with images in Studio.
 - M1-2 Sanity client, GROQ queries, typed mappers, seed script for 3 demo products in `development`. AC: unit tests on mappers.
 - M1-3 Scent families, scents, product scent options, queries, mappers, revalidation and seed (data layer only, no UI). AC: unit tests for mappers, `getScentFamilies`, `getScents`, `isScentSelectable`, `validateUniqueScents`, conditional family validation; revalidation accepts `scent` and `scentFamily`.
-- M1-4 Restructure categories (follow-up): `category` means product type (Kerzen, Duftsäckchen, Geschenksets); move the scent families "Frisch & Botanisch" and "Holzig & Würzig" out of `category` into `scentFamily` and re-point their routes.
+- M1-4 Category `typeKey` (stable identifier), `categoryHref`, landing links via `typeKey`, read-only `pnpm check:catalog`. AC: unit tests for mappers (incl. slug fallback) and `buildCatalogReport`. The category routes `/kerzen`, `/duftsaeckchen`, `/geschenksets` arrive with M2-2 (links 404 until then); URLs will be localized in I18N-1, which replaces `categoryHref`.
 
 **M2 Catalog**
 
